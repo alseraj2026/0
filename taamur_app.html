@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>تطبيق تأمر - بوابة المواطن | شركة السراج المضيء</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            gov: {
+              dark: '#0f5132',
+              primary: '#198754',
+              light: '#e8f5ee',
+              soft: '#f2faf6',
+              navy: '#0b2540',
+            },
+            sand: {
+              light: '#f9f5eb',
+              gold: '#c5a059',
+              dark: '#9e7b36',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --base-font-size: 16px;
+    }
+    html {
+      font-size: var(--base-font-size);
+    }
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #e9eef2;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* High Contrast Accessibility Mode */
+    body.high-contrast {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+    body.high-contrast .app-shell {
+      background-color: #0a0a0a !important;
+      border-color: #facc15 !important;
+    }
+    body.high-contrast .card-surface {
+      background-color: #171717 !important;
+      color: #ffffff !important;
+      border-color: #facc15 !important;
+    }
+    body.high-contrast .text-slate-500,
+    body.high-contrast .text-slate-600,
+    body.high-contrast .text-slate-700 {
+      color: #e5e7eb !important;
+    }
+
+    /* Responsive Native Mobile Shell on Desktop, Full-Screen on Mobile */
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    @media (min-width: 640px) {
+      body {
+        padding: 18px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      .app-shell {
+        max-width: 440px;
+        min-height: 850px;
+        max-height: 900px;
+        height: 92vh;
+        border-radius: 42px;
+        border: 8px solid #0f172a;
+        box-shadow: 0 30px 60px -15px rgba(15, 81, 50, 0.28), 0 0 0 2px #c5a059;
+        overflow: hidden;
+      }
+    }
+
+    .gov-header-bg {
+      background: linear-gradient(145deg, #0f5132 0%, #146c43 65%, #0b2540 100%);
+    }
+
+    /* Hide scrollbars inside mobile app viewport for native feel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Print Styling for Official Receipt */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receipt-print-area, #receipt-print-area * {
+        visibility: visible;
+      }
+      #receipt-print-area {
+        position: fixed;
+        inset: 0;
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 24px;
+        z-index: 9999;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Non-Blocking Message Toast Container -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- STANDALONE MOBILE APP SHELL ("تطبيق تأمر - بوابة المواطن")            -->
+  <!-- ===================================================================== -->
+  <div class="app-shell">
+
+    <!-- Top Mobile Status Bar (Desktop Preview) -->
+    <div class="hidden sm:flex items-center justify-between px-6 pt-2 pb-1 bg-gov-dark text-white text-[11px] font-bold shrink-0">
+      <span id="clock-display">12:11</span>
+      <div class="w-24 h-4 bg-slate-950 rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <i class="fa-solid fa-signal"></i>
+        <i class="fa-solid fa-wifi"></i>
+        <i class="fa-solid fa-battery-full"></i>
+      </div>
+    </div>
+
+    <!-- Official Institutional Branding Header -->
+    <header class="gov-header-bg text-white px-4 pt-3 pb-4 shadow-md shrink-0 relative z-20">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Alseraj / Tamur Emblem -->
+          <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur border border-sand-gold/70 flex flex-col items-center justify-center shrink-0 shadow-inner">
+            <span class="font-black text-sand-gold text-sm leading-none">تأمر</span>
+            <span class="text-[8px] text-emerald-100 font-bold mt-0.5">ALSERAJ</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-sm sm:text-[15px] text-white truncate">
+                بوابة المواطن «تأمر»
+              </h1>
+              <span class="text-[9px] bg-sand-gold/25 text-sand-light border border-sand-gold/50 px-1.5 py-0.5 rounded-full font-bold shrink-0">
+                تطبيق تأمر
+              </span>
+            </div>
+            <p class="text-[10px] text-emerald-100 truncate">
+              وزارة الداخلية / صندوق تنمية ودعم قوى الأمن الداخلي
+            </p>
+            <p class="text-[9px] text-sand-gold font-semibold truncate">
+              شركة السراج المضيء لتكنولوجيا المعلومات والحلول الأمنية المتكاملة
+            </p>
+          </div>
+        </div>
+
+        <!-- Accessibility & Notifications Buttons -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleAccessibilityDrawer()" title="إعدادات الوصول لأصحاب الهمم"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sand-gold transition">
+            <i class="fa-solid fa-universal-access text-sm"></i>
+          </button>
+          <button onclick="openNotificationsModal()" title="الإشعارات المرحلية"
+            class="relative w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition">
+            <i class="fa-solid fa-bell text-sm"></i>
+            <span id="notif-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-sand-gold text-gov-navy text-[10px] font-black flex items-center justify-center shadow">
+              3
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Accessibility Bar (Font Size & High Contrast) -->
+      <div id="a11y-drawer" class="hidden mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+        <span class="text-emerald-100 font-bold"><i class="fa-solid fa-eye ml-1"></i> تيسير الوصول:</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="changeFontSize(-1)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">أ-</button>
+          <button onclick="changeFontSize(0)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">عادي</button>
+          <button onclick="changeFontSize(1)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-bold">أ+</button>
+          <button onclick="toggleHighContrast()" class="px-2.5 py-1 rounded-lg bg-sand-gold text-gov-navy font-extrabold">
+            تباين عالي
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Mobile Content Area -->
+    <main id="app-viewport" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 pb-24">
+      <!-- Dynamic Screen Content Rendered Here -->
+    </main>
+
+    <!-- Bottom Native-Style Navigation Bar (5 Tabs) -->
+    <nav class="bg-white card-surface border-t border-slate-200 px-1.5 py-2 grid grid-cols-5 gap-1 shrink-0 z-20 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+      <button onclick="navigate('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-gov-dark bg-gov-light font-extrabold transition">
+        <i class="fa-solid fa-house text-sm mb-0.5"></i>
+        <span class="text-[10px]">الرئيسية</span>
+      </button>
+      <button onclick="navigate('transactions')" id="nav-transactions" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-gov-dark font-semibold transition relative">
+        <i class="fa-solid fa-folder-open text-sm mb-0.5"></i>
+        <span class="text-[10px]">معاملاتي</span>
+        <span id="nav-tx-dot" class="absolute top-1.5 right-4 w-2 h-2 rounded-full bg-gov-primary"></span>
+      </button>
+      <button onclick="startNewApplication()" id="nav-wizard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-gov-dark font-semibold transition">
+        <div class="w-8 h-8 -mt-4 mb-0.5 rounded-2xl bg-gradient-to-br from-gov-dark to-gov-primary text-white flex items-center justify-center shadow-md border-2 border-white">
+          <i class="fa-solid fa-plus text-sm"></i>
+        </div>
+        <span class="text-[10px] font-extrabold text-gov-dark">حجز جديد</span>
+      </button>
+      <button onclick="navigate('digital_branch')" id="nav-digital_branch" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-gov-dark font-semibold transition">
+        <i class="fa-solid fa-qrcode text-sm mb-0.5"></i>
+        <span class="text-[10px]">الفرع الرقمي</span>
+      </button>
+      <button onclick="navigate('support')" id="nav-support" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-gov-dark font-semibold transition">
+        <i class="fa-solid fa-headset text-sm mb-0.5"></i>
+        <span class="text-[10px]">الدعم والشكاوى</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- MODAL OVERLAY (Electronic Receipt / Notifications / Video Call)     -->
+    <!-- =================================================================== -->
+    <div id="app-modal" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+      <div id="app-modal-body" class="bg-white card-surface w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 max-h-[88%] overflow-y-auto">
+        <!-- Modal Content Injected Dynamically -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER DATA: THE 5 APPROVED SECTORS & BRANCHES FROM THE STUDY
+    // =========================================================================
+    const SERVICE_SECTORS = [
+      {
+        id: 'traffic',
+        name: 'المرور',
+        badge: 'مديرية المرور العامة',
+        icon: 'fa-car-side',
+        accent: 'bg-gov-dark text-white',
+        description: 'استقبال طلبات تسجيل المركبات وإجازات السوق والتجديد والاستمارات وفق الخدمات المعتمدة.',
+        services: [
+          {
+            id: 'trf-license-renew',
+            title: 'تجديد إجازة السوق (خصوصي / عمومي)',
+            fee: 25000,
+            serviceFee: 5000,
+            duration: '١٥ دقيقة بالمنفذ',
+            docs: [
+              'البطاقة الوطنية الموحدة (الأصل + نسخة ملونة)',
+              'بطاقة السكن المحدثة',
+              'إجازة السوق السابقة المنتهية أو قريبة الانتهاء',
+              'استمارة الفحص الطبي الإلكتروني المعتمد'
+            ]
+          },
+          {
+            id: 'trf-vehicle-reg',
+            title: 'تسجيل مركبة أو نقل ملكية واستمارات',
+            fee: 45000,
+            serviceFee: 5000,
+            duration: '٢٠ دقيقة بالمنفذ',
+            docs: [
+              'البطاقة الوطنية وبطاقة السكن للبائع والمشتري',
+              'سنوية المركبة الأصلية',
+              'استمارة الفحص الفني للمركبة',
+              'عقد البيع الإلكتروني المصدق'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'civil_passport',
+        name: 'الأحوال المدنية والجوازات والإقامة',
+        badge: 'الجنسية والجوازات والإقامة',
+        icon: 'fa-passport',
+        accent: 'bg-teal-800 text-white',
+        description: 'تقديم ومتابعة طلبات البطاقة الوطنية والوثائق والجوازات والإقامة والأحوال المدنية حسب الإذن.',
+        services: [
+          {
+            id: 'civ-national-id',
+            title: 'إصدار أو تجديد البطاقة الوطنية الموحدة',
+            fee: 10000,
+            serviceFee: 5000,
+            duration: '١٥ دقيقة بالمنفذ',
+            docs: [
+              'هوية الأحوال المدنية وشهادة الجنسية (أو البطاقة التالفة)',
+              'بطاقة السكن الأصلية لرب الأسرة',
+              'استمارة الحجز الإلكتروني المسبقة'
+            ]
+          },
+          {
+            id: 'civ-passport',
+            title: 'إصدار / تجديد جواز السفر الإلكتروني',
+            fee: 30000,
+            serviceFee: 5000,
+            duration: '١٥ دقيقة بالمنفذ',
+            docs: [
+              'البطاقة الوطنية الموحدة',
+              'بطاقة السكن',
+              'الجواز السابق (في حال التجديد)',
+              'صور شخصية حديثة بخلفية بيضاء'
+            ]
+          },
+          {
+            id: 'civ-residency',
+            title: 'طلبات الإقامة والوثائق المدنية المعتمدة',
+            fee: 35000,
+            serviceFee: 5000,
+            duration: '٢٠ دقيقة بالمنفذ',
+            docs: [
+              'جواز السفر النافذ وسمة الدخول القانونية',
+              'تأييد السكن وعقد العمل أو الكفالة المعتمدة',
+              'استمارة طلب الإقامة'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'civil_defense',
+        name: 'الدفاع المدني',
+        badge: 'مديرية الدفاع المدني العامة',
+        icon: 'fa-fire-extinguisher',
+        accent: 'bg-amber-700 text-white',
+        description: 'استقبال الطلبات والاستفسارات المتعلقة بالخدمات التي تعتمدها المديرية.',
+        services: [
+          {
+            id: 'cd-safety-cert',
+            title: 'طلب شهادة متطلبات السلامة والوقاية للمشاريع',
+            fee: 50000,
+            serviceFee: 5000,
+            duration: '١٥ دقيقة بالمنفذ',
+            docs: [
+              'سند الملكية أو عقد الإيجار المصدق',
+              'إجازة ممارسة المهنة أو تأسيس الشركة',
+              'المخطط الهندسي للمبنى أو المنشأة',
+              'البطاقة الوطنية للمالك أو المدير المفوض'
+            ]
+          },
+          {
+            id: 'cd-inspection',
+            title: 'طلب كشف فني دوري وتجديد شهادة السلامة',
+            fee: 25000,
+            serviceFee: 5000,
+            duration: '١٠ دقائق بالمنفذ',
+            docs: [
+              'شهادة السلامة السابقة',
+              'تقرير صيانة منظومات الإطفاء والإنذار',
+              'البطاقة الوطنية لمقدم الطلب'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'criminal_records',
+        name: 'التسجيل الجنائي والأدلة الجنائية',
+        badge: 'مديرية الأدلة الجنائية',
+        icon: 'fa-fingerprint',
+        accent: 'bg-gov-navy text-white',
+        description: 'استقبال الطلبات المسموح بها ومتابعتها بسرية دون منح صلاحيات سيادية للمزود.',
+        services: [
+          {
+            id: 'crm-non-conviction',
+            title: 'شهادة عدم المحكومية (لداخل وخارج العراق)',
+            fee: 15000,
+            serviceFee: 5000,
+            duration: '١٥ دقيقة بالمنفذ',
+            docs: [
+              'البطاقة الوطنية الموحدة',
+              'بطاقة السكن',
+              'كتاب الجهة الرسمية الطالبة للشهادة (إن وجد)',
+              'صورتان شخصيتان حديثتان'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ids_weapons',
+        name: 'الهويات وإجازات السلاح والشركات الأمنية',
+        badge: 'الشؤون الإدارية والتراخيص',
+        icon: 'fa-id-card-clip',
+        accent: 'bg-slate-800 text-white',
+        description: 'تقديم الطلبات الإدارية والمتابعة فقط في حدود ما تسمح به الوزارة.',
+        services: [
+          {
+            id: 'idw-admin-req',
+            title: 'تقديم ومتابعة الطلبات الإدارية للهويات والتراخيص',
+            fee: 40000,
+            serviceFee: 5000,
+            duration: '٢٠ دقيقة بالمنفذ',
+            docs: [
+              'البطاقة الوطنية الموحدة وبطاقة السكن',
+              'الوثائق المؤيدة للصفة الإدارية وفق ضوابط الوزارة',
+              'استمارة البيانات الإدارية الأولية'
+            ]
+          }
+        ]
+      }
+    ];
+
+    const BRANCHES = [
+      { id: 'bgw-karkh-1', name: 'بغداد - الكرخ (منفذ المنصور النموذجي)', type: 'منفذ تجريبي رئيسي', hours: '08:00 ص - 10:00 م', wait: '١٢ دقيقة' },
+      { id: 'bgw-rusafa-1', name: 'بغداد - الرصافة (منفذ الكرادة النموذجي)', type: 'منفذ تجريبي رئيسي', hours: '08:00 ص - 10:00 م', wait: '١٥ دقيقة' },
+      { id: 'bsr-ashar-1', name: 'البصرة (منفذ العشار التجريبي)', type: 'منفذ تجريبي رئيسي', hours: '08:00 ص - 10:00 م', wait: '١٠ دقائق' },
+      { id: 'bgw-karkh-2', name: 'بغداد - الكرخ (منفذ اليرموك - التوسع)', type: 'المرحلة الأولى (٢٠ منفذ)', hours: '08:00 ص - 10:00 م', wait: '١٨ دقيقة' },
+      { id: 'bgw-rusafa-2', name: 'بغداد - الرصافة (منفذ زيونة - التوسع)', type: 'المرحلة الأولى (٢٠ منفذ)', hours: '08:00 ص - 10:00 م', wait: '١٤ دقيقة' },
+      { id: 'njf-center-1', name: 'النجف الأشرف (منفذ المركز - التوسع)', type: 'التوسع (٥٠ منفذاً)', hours: '08:00 ص - 10:00 م', wait: '١١ دقيقة' }
+    ];
+
+    const TIME_SLOTS = ['08:30 صباحاً', '10:00 صباحاً', '11:30 صباحاً', '01:30 ظهراً', '04:00 عصراً', '06:30 مساءً', '08:30 مساءً'];
+
+    // =========================================================================
+    // 2. PERSISTENT STATE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'tamur_citizen_portal_v2';
+
+    const DEFAULT_STATE = {
+      citizen: {
+        name: 'علي حسين عبد الأمير',
+        nationalId: '199048291034',
+        phone: '07808000074',
+        governorate: 'بغداد - الرصافة'
+      },
+      transactions: [
+        {
+          ref: 'TMR-2026-4819',
+          sectorId: 'civil_passport',
+          sectorName: 'الأحوال المدنية والجوازات والإقامة',
+          serviceTitle: 'إصدار / تجديد جواز السفر الإلكتروني',
+          branch: 'بغداد - الرصافة (منفذ الكرادة النموذجي)',
+          date: '2026-12-10',
+          slot: '10:00 صباحاً',
+          delivery: 'استلام حضوري من المنفذ',
+          govFee: 30000,
+          serviceFee: 5000,
+          totalFee: 35000,
+          paymentMethod: 'بطاقة كي كارد (QiCard)',
+          receiptNo: 'RCP-992841',
+          stage: 3, // 1: تم التقديم، 2: التدقيق الأولي بالمنفذ، 3: قيد البت في أنظمة الوزارة، 4: جاهزة للاستلام/التسليم
+          counter: 'A-102',
+          queueTicket: 'B-042',
+          createdAt: '2026-12-08 09:30',
+          rating: null
+        },
+        {
+          ref: 'TMR-2026-4750',
+          sectorId: 'criminal_records',
+          sectorName: 'التسجيل الجنائي والأدلة الجنائية',
+          serviceTitle: 'شهادة عدم المحكومية (لداخل وخارج العراق)',
+          branch: 'بغداد - الكرخ (منفذ المنصور النموذجي)',
+          date: '2026-12-07',
+          slot: '11:30 صباحاً',
+          delivery: 'التوصيل الآمن المعتمد',
+          govFee: 15000,
+          serviceFee: 5000,
+          totalFee: 20000,
+          paymentMethod: 'ماستركارد (Mastercard)',
+          receiptNo: 'RCP-991204',
+          stage: 4,
+          counter: 'A-105',
+          queueTicket: 'C-019',
+          createdAt: '2026-12-06 14:15',
+          rating: 5
+        },
+        {
+          ref: 'TMR-2026-4902',
+          sectorId: 'traffic',
+          sectorName: 'المرور',
+          serviceTitle: 'تجديد إجازة السوق (خصوصي / عمومي)',
+          branch: 'البصرة (منفذ العشار التجريبي)',
+          date: '2026-12-11',
+          slot: '01:30 ظهراً',
+          delivery: 'استلام حضوري من المنفذ',
+          govFee: 25000,
+          serviceFee: 5000,
+          totalFee: 30000,
+          paymentMethod: 'زين كاش (ZainCash)',
+          receiptNo: 'RCP-993510',
+          stage: 2,
+          counter: 'A-101',
+          queueTicket: 'T-088',
+          createdAt: '2026-12-09 10:05',
+          rating: null
+        }
+      ],
+      notifications: [
+        {
+          id: 1,
+          title: 'إحالة المعاملة TMR-2026-4819 إلى الوزارة',
+          body: 'اكتمل التدقيق الأولي والمسح الضوئي في منفذ الكرادة وأُحيل الطلب إلكترونياً إلى مديرية الجوازات للبت والإصدار.',
+          time: 'منذ ١٥ دقيقة',
+          unread: true
+        },
+        {
+          id: 2,
+          title: 'وثيقتك جاهزة للتسليم TMR-2026-4750',
+          body: 'صدرت شهادة عدم المحكومية رسمياً وتم تسليمها إلى مزود التوصيل الآمن المعتمد.',
+          time: 'أمس',
+          unread: true
+        },
+        {
+          id: 3,
+          title: 'تذكير بموعدك القادم TMR-2026-4902',
+          body: 'يرجى الحضور قبل ١٠ دقائق من موعدك في منفذ العشار التجريبي وإبراز رمز QR في تطبيق تأمر.',
+          time: 'منذ يومين',
+          unread: false
+        }
+      ],
+      complaints: [
+        {
+          ticketId: 'TKT-3081',
+          ref: 'TMR-2026-4819',
+          type: 'استفسار',
+          message: 'متى يتم إرسال إشعار استلام الجواز بعد البت؟',
+          status: 'تمت المعالجة الأولية (١٤ دقيقة)',
+          slaNote: 'ضمن التزام SLA (≤ ٣٠ دقيقة)'
+        }
+      ]
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('Failed to read localStorage', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to write localStorage', e);
+      }
+      updateHeaderBadges();
+    }
+
+    // Current Navigation & Wizard State
+    let currentRoute = 'home';
+    let searchQuery = '';
+    let wizard = {
+      step: 1,
+      sectorId: 'traffic',
+      serviceId: 'trf-license-renew',
+      uploadedDocs: {},
+      branchId: 'bgw-karkh-1',
+      date: '2026-12-12',
+      slot: '10:00 صباحاً',
+      delivery: 'استلام حضوري من المنفذ',
+      paymentMethod: 'بطاقة كي كارد (QiCard)',
+      lastCreatedTx: null
+    };
+
+    // =========================================================================
+    // 3. UI UTILITIES (TOASTS, MODALS, ACCESSIBILITY, CLOCK)
+    // =========================================================================
+    function showToast(title, desc, tone = 'green') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const borderCol = tone === 'gold' ? 'border-sand-gold' : 'border-gov-primary';
+      el.className = `pointer-events-auto bg-gov-navy text-white rounded-2xl p-3.5 shadow-2xl border-r-4 ${borderCol} transition-all duration-300`;
+      el.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span>${title}</span>
+          <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        </div>
+        <p class="text-[11px] text-slate-200 mt-1 leading-relaxed">${desc}</p>
+      `;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    function toggleAccessibilityDrawer() {
+      document.getElementById('a11y-drawer').classList.toggle('hidden');
+    }
+
+    let fontOffset = 0;
+    function changeFontSize(dir) {
+      if (dir === 0) fontOffset = 0;
+      else fontOffset = Math.max(-1, Math.min(2, fontOffset + dir));
+      document.documentElement.style.setProperty('--base-font-size', (16 + fontOffset * 2) + 'px');
+      showToast('إعدادات العرض', 'تم تحديث حجم الخط لسهولة القراءة.');
+    }
+
+    function toggleHighContrast() {
+      document.body.classList.toggle('high-contrast');
+      showToast('تيسير الوصول لأصحاب الهمم', 'تم تبديل وضع التباين العالي.');
+    }
+
+    function updateHeaderBadges() {
+      const unread = appState.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unread;
+      badge.style.display = unread > 0 ? 'flex' : 'none';
+    }
+
+    function openModal(htmlContent) {
+      const modal = document.getElementById('app-modal');
+      document.getElementById('app-modal-body').innerHTML = htmlContent;
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION CONTROLLER
+    // =========================================================================
+    function navigate(route) {
+      currentRoute = route;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.id === 'nav-wizard') return;
+        btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 hover:text-gov-dark font-semibold transition relative';
+      });
+      const active = document.getElementById(`nav-${route}`);
+      if (active && route !== 'wizard') {
+        active.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-gov-dark bg-gov-light font-extrabold transition relative';
+      }
+      renderCurrentRoute();
+    }
+
+    function startNewApplication(sectorId = null, serviceId = null) {
+      if (sectorId) {
+        wizard.sectorId = sectorId;
+        const sec = SERVICE_SECTORS.find(s => s.id === sectorId);
+        wizard.serviceId = serviceId || sec.services[0].id;
+      }
+      wizard.step = 1;
+      wizard.uploadedDocs = {};
+      navigate('wizard');
+    }
+
+    function renderCurrentRoute() {
+      const vp = document.getElementById('app-viewport');
+      vp.scrollTop = 0;
+
+      if (currentRoute === 'home') renderHome(vp);
+      else if (currentRoute === 'wizard') renderWizard(vp);
+      else if (currentRoute === 'transactions') renderTransactions(vp);
+      else if (currentRoute === 'digital_branch') renderDigitalBranch(vp);
+      else if (currentRoute === 'support') renderSupport(vp);
+    }
+
+    // =========================================================================
+    // 5. SCREEN 1: HOME & SERVICES CATALOG
+    // =========================================================================
+    function renderHome(vp) {
+      const activeCount = appState.transactions.filter(t => t.stage < 4).length;
+      const upcomingCount = appState.transactions.filter(t => t.stage <= 2).length;
+      const unreadNotifs = appState.notifications.filter(n => n.unread).length;
+
+      vp.innerHTML = `
+        <!-- Citizen Profile Card & Quick Stats -->
+        <section class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gov-light text-gov-dark border border-gov-primary/30 flex items-center justify-center font-black text-lg">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div>
+                <div class="text-[11px] text-slate-500">مرحباً بك في بوابة المواطن</div>
+                <div class="font-extrabold text-sm text-gov-navy">${appState.citizen.name}</div>
+                <div class="text-[10px] text-slate-500 font-mono">الرقم الوطني: ${appState.citizen.nationalId}</div>
+              </div>
+            </div>
+            <span class="text-[10px] bg-emerald-50 text-gov-dark border border-emerald-200 px-2.5 py-1 rounded-full font-extrabold">
+              <i class="fa-solid fa-shield-check ml-1"></i> موثّق
+            </span>
+          </div>
+
+          <!-- 3 Quick Stats -->
+          <div class="grid grid-cols-3 gap-2 pt-3 text-center">
+            <button onclick="navigate('transactions')" class="bg-gov-soft hover:bg-gov-light rounded-2xl p-2.5 transition">
+              <div class="font-black text-lg text-gov-dark">${activeCount}</div>
+              <div class="text-[10px] font-bold text-slate-600">المعاملات النشطة</div>
+            </button>
+            <button onclick="navigate('transactions')" class="bg-sand-light hover:bg-amber-100/70 rounded-2xl p-2.5 transition">
+              <div class="font-black text-lg text-sand-dark">${upcomingCount}</div>
+              <div class="text-[10px] font-bold text-slate-600">المواعيد القادمة</div>
+            </button>
+            <button onclick="openNotificationsModal()" class="bg-slate-100 hover:bg-slate-200/70 rounded-2xl p-2.5 transition">
+              <div class="font-black text-lg text-gov-navy">${unreadNotifs}</div>
+              <div class="text-[10px] font-bold text-slate-600">الإشعارات</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick Reference Search Bar -->
+        <section class="bg-white card-surface rounded-2xl p-2.5 border border-slate-200 shadow-sm flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-gov-primary pr-2"></i>
+          <input id="home-ref-search" type="text" placeholder="استعلم برقم المعاملة (مثل TMR-2026-4819)..."
+            class="flex-1 text-xs bg-transparent focus:outline-none font-semibold text-slate-800" />
+          <button onclick="handleHomeSearch()" class="bg-gov-dark hover:bg-gov-primary text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+            تتبع
+          </button>
+        </section>
+
+        <!-- 5 Approved Service Sectors Catalog -->
+        <section class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="font-extrabold text-sm text-gov-navy">القطاعات والخدمات الحكومية المعتمدة</h2>
+            <span class="text-[10px] font-bold text-gov-dark bg-gov-light px-2 py-0.5 rounded-full">٥ مديريات</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${SERVICE_SECTORS.map(sector => `
+              <div onclick="startNewApplication('${sector.id}')"
+                class="bg-white card-surface hover:border-gov-primary cursor-pointer rounded-2xl p-3.5 border border-slate-200 shadow-sm transition active:scale-[0.99]">
+                <div class="flex items-start gap-3">
+                  <div class="w-11 h-11 rounded-2xl ${sector.accent} flex items-center justify-center text-lg shrink-0 shadow-sm">
+                    <i class="fa-solid ${sector.icon}"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] font-bold text-gov-primary">${sector.badge}</span>
+                      <span class="text-[10px] text-slate-400 font-bold">${sector.services.length} خدمات</span>
+                    </div>
+                    <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 mt-0.5">${sector.name}</h3>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${sector.description}</p>
+                  </div>
+                  <div class="self-center text-slate-400">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Mandatory Sovereign & Optionality Notice -->
+        <section class="bg-sand-light border border-sand-gold/60 rounded-2xl p-3.5 text-[11px] text-slate-800 space-y-1.5">
+          <div class="font-extrabold text-gov-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-scale-balanced text-sand-dark"></i>
+            <span>تنويه رسمي وضمانات الاختصاص</span>
+          </div>
+          <p class="leading-relaxed text-slate-700">
+            الخدمة اختيارية للمواطن ويحتفظ بحقه في مراجعة الجهة الحكومية مباشرة، كما يبقى التدقيق والقرار وإصدار الوثائق حصراً لدى الجهة الحكومية المختصة.
+          </p>
+          <div class="text-[10px] text-slate-500 pt-1 border-t border-sand-gold/30">
+            * نطاق التأشيرات أو أي خدمة غير واردة في الموافقات لا يُعد جزءاً من المرحلة الأولى.
+          </div>
+        </section>
+      `;
+    }
+
+    function handleHomeSearch() {
+      const q = document.getElementById('home-ref-search').value.trim();
+      searchQuery = q;
+      navigate('transactions');
+    }
+
+    // =========================================================================
+    // 6. SCREEN 2: COMPLETE 5-STEP SERVICE APPLICATION WIZARD
+    // =========================================================================
+    function renderWizard(vp) {
+      const sector = SERVICE_SECTORS.find(s => s.id === wizard.sectorId) || SERVICE_SECTORS[0];
+      const service = sector.services.find(srv => srv.id === wizard.serviceId) || sector.services[0];
+      const stepNames = ['الخدمة', 'الوثائق', 'الموعد', 'الدفع', 'التأكيد'];
+
+      vp.innerHTML = `
+        <!-- Step Progress Indicator -->
+        <div class="bg-white card-surface rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-extrabold mb-2.5">
+            <span class="text-gov-dark">تقديم طلب جديد • خطوة ${wizard.step} من ٥</span>
+            <span class="text-sand-dark">${stepNames[wizard.step - 1]}</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            ${stepNames.map((label, i) => {
+              const sNum = i + 1;
+              const active = sNum <= wizard.step;
+              return `
+                <div class="text-center">
+                  <div class="h-1.5 rounded-full mb-1 ${active ? 'bg-gov-primary' : 'bg-slate-200'}"></div>
+                  <span class="text-[9px] font-bold ${active ? 'text-gov-dark' : 'text-slate-400'}">${label}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Step 1: Select Sector & Service + Checklist -->
+        ${wizard.step === 1 ? `
+          <div class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+            <h2 class="font-extrabold text-sm text-gov-navy">١. اختيار القطاع والخدمة ومتطلباتها</h2>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">القطاع / المديرية المختصة</label>
+              <select onchange="onWizardSectorChange(this.value)" class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50 text-slate-900">
+                ${SERVICE_SECTORS.map(s => `<option value="${s.id}" ${s.id === sector.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">نوع المعاملة المطلوبة</label>
+              <select onchange="onWizardServiceChange(this.value)" class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50 text-slate-900">
+                ${sector.services.map(srv => `<option value="${srv.id}" ${srv.id === service.id ? 'selected' : ''}>${srv.title}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="bg-gov-soft border border-gov-primary/25 rounded-2xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-gov-dark"><i class="fa-solid fa-list-check ml-1"></i> المستندات المطلوبة:</span>
+                <span class="text-[10px] bg-white px-2 py-0.5 rounded-full font-bold text-slate-600 border border-slate-200">${service.duration}</span>
+              </div>
+              <ul class="text-xs text-slate-700 space-y-1.5 pr-4 list-disc">
+                ${service.docs.map(doc => `<li>${doc}</li>`).join('')}
+              </ul>
+              <div class="pt-2 border-t border-gov-primary/15 flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-600">الرسم الحكومي + بدل الخدمة:</span>
+                <span class="font-black text-gov-dark">${(service.fee + service.serviceFee).toLocaleString()} د.ع</span>
+              </div>
+            </div>
+
+            <button onclick="wizard.step = 2; renderWizard(document.getElementById('app-viewport'))"
+              class="w-full py-3 rounded-2xl bg-gov-dark hover:bg-gov-primary text-white font-extrabold text-xs shadow-md transition">
+              المتابعة إلى رفع الوثائق المصرح بها ←
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- Step 2: Upload Required Documents (Interactive File/Camera Simulation) -->
+        ${wizard.step === 2 ? `
+          <div class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+            <div>
+              <h2 class="font-extrabold text-sm text-gov-navy">٢. رفع الوثائق والمستمسكات المصرح بها</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">ارفع صور المستندات بوضوح أو استخدم كاميرا الهاتف للمسح الضوئي الأولي</p>
+            </div>
+
+            <div class="space-y-2.5">
+              ${service.docs.map((doc, idx) => {
+                const status = wizard.uploadedDocs[idx];
+                return `
+                  <div class="p-3 rounded-2xl border ${status ? 'border-gov-primary bg-gov-soft' : 'border-dashed border-slate-300 bg-slate-50'} space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="text-xs font-bold text-slate-800">${idx + 1}. ${doc}</span>
+                      ${status
+                        ? `<span class="text-[10px] bg-gov-primary text-white px-2 py-0.5 rounded-full font-bold shrink-0"><i class="fa-solid fa-check ml-1"></i> تم التحقق الأولي</span>`
+                        : `<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-bold shrink-0">مطلوب</span>`
+                      }
+                    </div>
+                    <div class="flex gap-2">
+                      <label class="flex-1 cursor-pointer py-1.5 px-2.5 rounded-xl bg-white border border-slate-300 hover:border-gov-primary text-center text-[11px] font-bold text-slate-700 transition">
+                        <i class="fa-solid fa-file-arrow-up text-gov-primary ml-1"></i> اختيار ملف
+                        <input type="file" accept="image/*,.pdf" class="hidden" onchange="simulateDocUpload(${idx}, 'ملف مرفق')" />
+                      </label>
+                      <button type="button" onclick="simulateDocUpload(${idx}, 'مسح بالكاميرا OCR')"
+                        class="flex-1 py-1.5 px-2.5 rounded-xl bg-gov-navy hover:bg-slate-800 text-white text-center text-[11px] font-bold transition">
+                        <i class="fa-solid fa-camera text-sand-gold ml-1"></i> مسح بالكاميرا
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button onclick="wizard.step = 1; renderWizard(document.getElementById('app-viewport'))"
+                class="w-1/3 py-3 rounded-2xl bg-slate-200 text-slate-800 font-bold text-xs">
+                السابق
+              </button>
+              <button onclick="proceedFromDocs(${service.docs.length})"
+                class="w-2/3 py-3 rounded-2xl bg-gov-dark hover:bg-gov-primary text-white font-extrabold text-xs shadow-md">
+                التالي: اختيار المنفذ والموعد ←
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Step 3: Branch & Appointment Slot + Delivery Option -->
+        ${wizard.step === 3 ? `
+          <div class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+            <h2 class="font-extrabold text-sm text-gov-navy">٣. اختيار المنفذ والموعد وآلية التسليم</h2>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">المنفذ الفرعي (بغداد الكرخ/الرصافة، البصرة، والمحافظات)</label>
+              <select onchange="wizard.branchId = this.value; renderWizard(document.getElementById('app-viewport'))"
+                class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50 text-slate-900">
+                ${BRANCHES.map(b => `<option value="${b.id}" ${b.id === wizard.branchId ? 'selected' : ''}>${b.name} (${b.type})</option>`).join('')}
+              </select>
+              ${(() => {
+                const b = BRANCHES.find(x => x.id === wizard.branchId);
+                return `<div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 px-1">
+                  <span><i class="fa-regular fa-clock text-gov-primary ml-1"></i> الدوام: ${b.hours}</span>
+                  <span>متوسط الانتظار الحالي: <strong class="text-gov-dark">${b.wait}</strong></span>
+                </div>`;
+              })()}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">تاريخ المراجعة</label>
+                <input type="date" value="${wizard.date}" onchange="wizard.date = this.value"
+                  class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">الفترة الزمنية</label>
+                <select onchange="wizard.slot = this.value" class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50">
+                  ${TIME_SLOTS.map(t => `<option value="${t}" ${t === wizard.slot ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1.5">خيار استلام الوثيقة النهائية</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="wizard.delivery='استلام حضوري من المنفذ'; renderWizard(document.getElementById('app-viewport'))"
+                  class="p-2.5 rounded-2xl border text-right transition ${wizard.delivery === 'استلام حضوري من المنفذ' ? 'border-gov-primary bg-gov-soft font-extrabold text-gov-dark' : 'border-slate-200 text-slate-600'}">
+                  <i class="fa-solid fa-building-user block text-base mb-1"></i>
+                  <span class="text-[11px]">استلام حضوري من المنفذ</span>
+                </button>
+                <button type="button" onclick="wizard.delivery='التوصيل الآمن المعتمد'; renderWizard(document.getElementById('app-viewport'))"
+                  class="p-2.5 rounded-2xl border text-right transition ${wizard.delivery === 'التوصيل الآمن المعتمد' ? 'border-gov-primary bg-gov-soft font-extrabold text-gov-dark' : 'border-slate-200 text-slate-600'}">
+                  <i class="fa-solid fa-truck-shield block text-base mb-1"></i>
+                  <span class="text-[11px]">توصيل آمن معتمد</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button onclick="wizard.step = 2; renderWizard(document.getElementById('app-viewport'))"
+                class="w-1/3 py-3 rounded-2xl bg-slate-200 text-slate-800 font-bold text-xs">
+                السابق
+              </button>
+              <button onclick="wizard.step = 4; renderWizard(document.getElementById('app-viewport'))"
+                class="w-2/3 py-3 rounded-2xl bg-gov-dark hover:bg-gov-primary text-white font-extrabold text-xs shadow-md">
+                التالي: بوابة الدفع الإلكتروني ←
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Step 4: Licensed Electronic Payment Gateway Simulation -->
+        ${wizard.step === 4 ? `
+          <div class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-extrabold text-sm text-gov-navy">٤. بوابة الدفع الإلكتروني المرخصة</h2>
+              <span class="text-[10px] bg-emerald-50 text-gov-dark border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                <i class="fa-solid fa-lock ml-1"></i> مشفر 256-bit
+              </span>
+            </div>
+
+            <!-- Fee Breakdown -->
+            <div class="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-300">
+                <span>الرسم الحكومي المقرر (${sector.name}):</span>
+                <span class="font-bold text-white">${service.fee.toLocaleString()} د.ع</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>أجور الخدمة الرقمية والتدقيق:</span>
+                <span class="font-bold text-white">${service.serviceFee.toLocaleString()} د.ع</span>
+              </div>
+              ${wizard.delivery === 'التوصيل الآمن المعتمد' ? `
+                <div class="flex justify-between text-slate-300">
+                  <span>أجور التوصيل الآمن المعتمد:</span>
+                  <span class="font-bold text-white">5,000 د.ع</span>
+                </div>
+              ` : ''}
+              <div class="pt-2 border-t border-slate-700 flex justify-between items-center">
+                <span class="font-bold text-sand-gold">المجموع الكلي للدفع:</span>
+                <span class="font-black text-base text-emerald-400">
+                  ${(service.fee + service.serviceFee + (wizard.delivery === 'التوصيل الآمن المعتمد' ? 5000 : 0)).toLocaleString()} د.ع
+                </span>
+              </div>
+            </div>
+
+            <!-- Payment Providers -->
+            <div class="space-y-2">
+              <label class="block text-[11px] font-bold text-slate-600">اختر وسيلة الدفع الإلكتروني المعتمدة:</label>
+              ${[
+                { name: 'بطاقة كي كارد (QiCard)', icon: 'fa-credit-card', sub: 'الدفع الفوري عبر بطاقات الرافدين والرشيد' },
+                { name: 'ماستركارد / فيزا (Mastercard / Visa)', icon: 'fa-brands fa-cc-mastercard', sub: 'البطاقات المصرفية العراقية المعتمدة' },
+                { name: 'محفظة زين كاش (ZainCash)', icon: 'fa-wallet', sub: 'الدفع عبر المحافظ الإلكترونية المرخصة' }
+              ].map(pm => `
+                <div onclick="wizard.paymentMethod='${pm.name}'; renderWizard(document.getElementById('app-viewport'))"
+                  class="cursor-pointer p-3 rounded-2xl border flex items-center justify-between transition ${wizard.paymentMethod === pm.name ? 'border-gov-primary bg-gov-soft' : 'border-slate-200'}">
+                  <div class="flex items-center gap-2.5">
+                    <i class="fa-solid ${pm.icon} text-gov-dark text-base"></i>
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-900">${pm.name}</div>
+                      <div class="text-[10px] text-slate-500">${pm.sub}</div>
+                    </div>
+                  </div>
+                  <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${wizard.paymentMethod === pm.name ? 'border-gov-primary' : 'border-slate-300'}">
+                    ${wizard.paymentMethod === pm.name ? '<div class="w-2 h-2 rounded-full bg-gov-primary"></div>' : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button onclick="wizard.step = 3; renderWizard(document.getElementById('app-viewport'))"
+                class="w-1/3 py-3 rounded-2xl bg-slate-200 text-slate-800 font-bold text-xs">
+                السابق
+              </button>
+              <button onclick="finalizeApplicationSubmission()"
+                class="w-2/3 py-3 rounded-2xl bg-gov-primary hover:bg-gov-dark text-white font-extrabold text-xs shadow-lg transition">
+                <i class="fa-solid fa-shield-check ml-1"></i> إتمام الدفع وإصدار التذكرة
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Step 5: Confirmation Screen with Reference Number, QR E-Ticket & Receipt -->
+        ${wizard.step === 5 && wizard.lastCreatedTx ? `
+          <div class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm text-center space-y-3.5">
+            <div class="w-14 h-14 rounded-full bg-emerald-100 text-gov-primary flex items-center justify-center mx-auto text-3xl shadow-inner">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-base text-gov-navy">تم تأكيد الحجز والدفع الإلكتروني بنجاح</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">احتفظ بالرقم المرجعي وتذكرة الدور الذكية لإبرازها عند الوصول</p>
+            </div>
+
+            <!-- Reference & QR Ticket Box -->
+            <div class="bg-gov-soft border-2 border-gov-primary/40 rounded-3xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs border-b border-gov-primary/15 pb-2">
+                <span class="text-slate-600 font-bold">الرقم المرجعي الموحد:</span>
+                <span class="font-mono font-black text-sm text-gov-dark">${wizard.lastCreatedTx.ref}</span>
+              </div>
+
+              <!-- Generated SVG QR Code -->
+              <div class="bg-white p-3 rounded-2xl inline-block border border-slate-200 shadow-xs">
+                ${generateQrSvg(wizard.lastCreatedTx.ref)}
+                <div class="text-[10px] font-mono font-bold text-slate-700 mt-1">
+                  تذكرة الدور: ${wizard.lastCreatedTx.queueTicket} • شباك ${wizard.lastCreatedTx.counter}
+                </div>
+              </div>
+
+              <div class="text-right text-[11px] text-slate-700 space-y-1 bg-white/80 p-2.5 rounded-xl">
+                <div><strong>الخدمة:</strong> ${wizard.lastCreatedTx.serviceTitle}</div>
+                <div><strong>المنفذ:</strong> ${wizard.lastCreatedTx.branch}</div>
+                <div><strong>الموعد:</strong> ${wizard.lastCreatedTx.date} (${wizard.lastCreatedTx.slot})</div>
+                <div><strong>التسليم:</strong> ${wizard.lastCreatedTx.delivery}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openReceiptModal('${wizard.lastCreatedTx.ref}')"
+                class="py-2.5 px-3 rounded-2xl bg-sand-gold hover:bg-sand-dark text-white font-extrabold text-xs shadow transition">
+                <i class="fa-solid fa-file-invoice ml-1"></i> الإيصال / طباعة PDF
+              </button>
+              <button onclick="navigate('transactions')"
+                class="py-2.5 px-3 rounded-2xl bg-gov-navy hover:bg-slate-800 text-white font-extrabold text-xs shadow transition">
+                <i class="fa-solid fa-list-check ml-1"></i> تتبع المعاملة
+              </button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function onWizardSectorChange(sectorId) {
+      wizard.sectorId = sectorId;
+      const sec = SERVICE_SECTORS.find(s => s.id === sectorId);
+      wizard.serviceId = sec.services[0].id;
+      wizard.uploadedDocs = {};
+      renderWizard(document.getElementById('app-viewport'));
+    }
+
+    function onWizardServiceChange(serviceId) {
+      wizard.serviceId = serviceId;
+      wizard.uploadedDocs = {};
+      renderWizard(document.getElementById('app-viewport'));
+    }
+
+    function simulateDocUpload(docIdx, methodLabel) {
+      wizard.uploadedDocs[docIdx] = methodLabel;
+      showToast('تم رفع المستند بنجاح', `تمت معالجة الوثيقة عبر (${methodLabel}) واجتياز التدقيق الأولي.`);
+      renderWizard(document.getElementById('app-viewport'));
+    }
+
+    function proceedFromDocs(totalDocsCount) {
+      const uploadedCount = Object.keys(wizard.uploadedDocs).length;
+      if (uploadedCount < totalDocsCount) {
+        // Auto-assist user if they haven't clicked all files, or prompt gently
+        showToast('يرجى إرفاق جميع المستندات المطلوبة', `تم إرفاق ${uploadedCount} من أصل ${totalDocsCount} مستندات مطلوبة.`, 'gold');
+        return;
+      }
+      wizard.step = 3;
+      renderWizard(document.getElementById('app-viewport'));
+    }
+
+    function finalizeApplicationSubmission() {
+      const sector = SERVICE_SECTORS.find(s => s.id === wizard.sectorId) || SERVICE_SECTORS[0];
+      const service = sector.services.find(srv => srv.id === wizard.serviceId) || sector.services[0];
+      const branch = BRANCHES.find(b => b.id === wizard.branchId) || BRANCHES[0];
+
+      const deliveryExtra = wizard.delivery === 'التوصيل الآمن المعتمد' ? 5000 : 0;
+      const totalFee = service.fee + service.serviceFee + deliveryExtra;
+      const refNum = 'TMR-2026-' + Math.floor(5000 + Math.random() * 4900);
+      const receiptNo = 'RCP-' + Math.floor(100000 + Math.random() * 899999);
+      const counterMap = { traffic: 'A-101', civil_passport: 'A-102', civil_defense: 'A-104', criminal_records: 'A-105', ids_weapons: 'A-106' };
+
+      const newTx = {
+        ref: refNum,
+        sectorId: sector.id,
+        sectorName: sector.name,
+        serviceTitle: service.title,
+        branch: branch.name,
+        date: wizard.date,
+        slot: wizard.slot,
+        delivery: wizard.delivery,
+        govFee: service.fee,
+        serviceFee: service.serviceFee + deliveryExtra,
+        totalFee,
+        paymentMethod: wizard.paymentMethod,
+        receiptNo,
+        stage: 1,
+        counter: counterMap[sector.id] || 'A-101',
+        queueTicket: 'Q-' + Math.floor(100 + Math.random() * 899),
+        createdAt: '2026-12-09 الآن',
+        rating: null
+      };
+
+      appState.transactions.unshift(newTx);
+      appState.notifications.unshift({
+        id: Date.now(),
+        title: `تم تسجيل معاملتك وإصدار الإيصال (${refNum})`,
+        body: `تم تأكيد الحجز في ${branch.name} بتاريخ ${wizard.date} الساعة ${wizard.slot} بمبلغ ${totalFee.toLocaleString()} د.ع.`,
+        time: 'الآن',
+        unread: true
+      });
+
+      saveState();
+      wizard.lastCreatedTx = newTx;
+      wizard.step = 5;
+      renderWizard(document.getElementById('app-viewport'));
+      showToast('تم إرسال الطلب بنجاح', `رقمك المرجعي الموحد هو ${refNum}`);
+    }
+
+    // =========================================================================
+    // 7. SCREEN 3: MY TRANSACTIONS & LIVE TRACKING
+    // =========================================================================
+    function renderTransactions(vp) {
+      const filtered = appState.transactions.filter(tx =>
+        !searchQuery ||
+        tx.ref.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tx.serviceTitle.includes(searchQuery) ||
+        tx.sectorName.includes(searchQuery)
+      );
+
+      const stageLabels = [
+        'تم التقديم',
+        'التدقيق الأولي بالمنفذ',
+        'قيد البت في أنظمة الوزارة',
+        'جاهزة للاستلام / التسليم'
+      ];
+
+      vp.innerHTML = `
+        <!-- Search Input -->
+        <div class="bg-white card-surface rounded-2xl p-2.5 border border-slate-200 shadow-sm flex items-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-gov-primary pr-2"></i>
+          <input type="text" value="${searchQuery}" oninput="searchQuery=this.value; renderTransactions(document.getElementById('app-viewport'))"
+            placeholder="ابحث بالرقم المرجعي TMR-2026-XXXX أو اسم الخدمة..."
+            class="flex-1 text-xs bg-transparent focus:outline-none font-semibold" />
+          ${searchQuery ? `<button onclick="searchQuery=''; renderTransactions(document.getElementById('app-viewport'))" class="text-xs text-slate-400 px-2"><i class="fa-solid fa-xmark"></i></button>` : ''}
+        </div>
+
+        <!-- Transactions List -->
+        <div class="space-y-3.5">
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-xs text-slate-500">
+              لا توجد معاملات مطابقة لبحثك.
+            </div>
+          ` : filtered.map(tx => `
+            <article class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+              <!-- Card Header -->
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div>
+                  <span class="font-mono font-black text-xs text-gov-dark bg-gov-light px-2.5 py-1 rounded-xl border border-gov-primary/20">
+                    ${tx.ref}
+                  </span>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${tx.stage === 4 ? 'bg-emerald-100 text-gov-dark' : 'bg-amber-100 text-amber-900'}">
+                  ${stageLabels[tx.stage - 1]}
+                </span>
+              </div>
+
+              <!-- Service Info -->
+              <div>
+                <div class="text-[10px] font-bold text-gov-primary">${tx.sectorName}</div>
+                <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 mt-0.5">${tx.serviceTitle}</h3>
+              </div>
+
+              <!-- Branch & Slot Details -->
+              <div class="bg-slate-50 rounded-2xl p-2.5 text-[11px] text-slate-600 space-y-1">
+                <div><i class="fa-solid fa-location-dot text-gov-primary ml-1"></i> ${tx.branch}</div>
+                <div><i class="fa-regular fa-calendar-check text-gov-primary ml-1"></i> ${tx.date} • ${tx.slot} (تذكرة: <strong>${tx.queueTicket}</strong>)</div>
+                <div><i class="fa-solid fa-truck-fast text-gov-primary ml-1"></i> ${tx.delivery}</div>
+              </div>
+
+              <!-- 4-Step Live Timeline -->
+              <div class="space-y-1.5 pt-1">
+                <div class="text-[10px] font-bold text-slate-500">مسار تتبع المعاملة:</div>
+                <div class="grid grid-cols-4 gap-1 text-center">
+                  ${stageLabels.map((lbl, idx) => {
+                    const stepIdx = idx + 1;
+                    const done = stepIdx <= tx.stage;
+                    return `
+                      <div class="p-1.5 rounded-xl border text-[9px] font-bold leading-tight ${done ? 'bg-gov-dark text-white border-gov-dark' : 'bg-slate-100 text-slate-400 border-slate-200'}">
+                        <div class="mb-0.5">${done ? '<i class="fa-solid fa-check-circle text-sand-gold"></i>' : stepIdx}</div>
+                        <div>${lbl}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Action Footer: Receipt + Simulate Next Stage / Satisfaction Survey -->
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="openReceiptModal('${tx.ref}')"
+                  class="text-[11px] font-extrabold text-gov-navy bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition">
+                  <i class="fa-solid fa-receipt text-gov-primary ml-1"></i> الإيصال الإلكتروني
+                </button>
+
+                ${tx.stage < 4 ? `
+                  <button onclick="advanceTransactionStage('${tx.ref}')"
+                    class="text-[11px] font-extrabold text-white bg-gov-primary hover:bg-gov-dark px-3 py-1.5 rounded-xl transition">
+                    <i class="fa-solid fa-rotate ml-1"></i> تحديث الحالة من المنصة
+                  </button>
+                ` : `
+                  <div class="flex items-center gap-1 bg-sand-light px-2.5 py-1 rounded-xl border border-sand-gold/40">
+                    <span class="text-[10px] font-bold text-slate-700 ml-1">رضا المستفيد:</span>
+                    ${[1,2,3,4,5].map(st => `
+                      <button onclick="rateTx('${tx.ref}', ${st})" class="text-xs ${tx.rating >= st ? 'text-sand-gold' : 'text-slate-300'}">
+                        <i class="fa-solid fa-star"></i>
+                      </button>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function advanceTransactionStage(ref) {
+      const tx = appState.transactions.find(t => t.ref === ref);
+      if (!tx || tx.stage >= 4) return;
+      tx.stage += 1;
+      const messages = {
+        2: `اكتمل التدقيق الأولي والمسح الضوئي لمعاملتك ${ref} في ${tx.branch}.`,
+        3: `تمت إحالة معاملتك ${ref} إلكترونياً إلى أنظمة ${tx.sectorName} للبت السيادي.`,
+        4: `صدرت وثيقتك الرسمية للمعاملة ${ref} وهي جاهزة الآن (${tx.delivery}).`
+      };
+      appState.notifications.unshift({
+        id: Date.now(),
+        title: `تحديث حالة المعاملة ${ref}`,
+        body: messages[tx.stage],
+        time: 'الآن',
+        unread: true
+      });
+      saveState();
+      renderTransactions(document.getElementById('app-viewport'));
+      showToast('تم استلام إشعار تحديث من المنصة', messages[tx.stage]);
+    }
+
+    function rateTx(ref, stars) {
+      const tx = appState.transactions.find(t => t.ref === ref);
+      if (!tx) return;
+      tx.rating = stars;
+      saveState();
+      renderTransactions(document.getElementById('app-viewport'));
+      showToast('شكراً لتقييمك', `تم تسجيل تقييم (${stars} من 5) في استبيان رضا المستفيد.`);
+    }
+
+    // =========================================================================
+    // 8. SCREEN 4: DIGITAL BRANCH & SELF-SERVICE KIOSK COMPANION
+    // =========================================================================
+    function renderDigitalBranch(vp) {
+      const activeTx = appState.transactions[0];
+
+      vp.innerHTML = `
+        <!-- Digital Branch Header Card -->
+        <section class="bg-gov-navy text-white rounded-3xl p-4 border-r-4 border-sand-gold shadow-md space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] bg-sand-gold/20 text-sand-gold border border-sand-gold/40 px-2.5 py-0.5 rounded-full font-bold">
+              المحور ١٢ • Digital Branch
+            </span>
+            <span class="text-[10px] text-emerald-300 font-bold"><i class="fa-solid fa-circle text-[8px] ml-1"></i> متصل ببوابة المواطن</span>
+          </div>
+          <h2 class="font-extrabold text-sm sm:text-base">الفرع الرقمي وكشك الخدمة الذاتية لمشروع «تأمر»</h2>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            يتيح لك ركن الخدمة الذاتية داخل المنفذ تسجيل الوصول الفوري، رفع الوثائق المصرح بها، أو طلب المساعدة المرئية عن بعد دون انتظار الكاونتر، مع بقاء المساعدة الحضورية متاحة دائماً.
+          </p>
+        </section>
+
+        <!-- QR Fast Check-in at Kiosk -->
+        <section class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm text-center space-y-3">
+          <div class="flex items-center justify-between text-right">
+            <div>
+              <h3 class="font-extrabold text-xs sm:text-sm text-gov-navy">تسجيل الوصول السريع بالكشك الذكي (QR Check-In)</h3>
+              <p class="text-[10px] text-slate-500">امسح الرمز أمام قارئ كشك الخدمة الذاتية لإصدار تذكرة الشباك فوراً</p>
+            </div>
+            <i class="fa-solid fa-tablet-screen-button text-gov-primary text-xl"></i>
+          </div>
+
+          <div class="bg-gov-soft border border-gov-primary/30 rounded-2xl p-4 flex flex-col items-center">
+            <div class="bg-white p-3 rounded-2xl shadow-xs border border-slate-200">
+              ${generateQrSvg(activeTx ? activeTx.ref : 'TMR-KIOSK-2026')}
+            </div>
+            <div class="mt-2 font-mono font-black text-xs text-gov-dark">
+              ${activeTx ? activeTx.ref : 'TMR-2026-4819'} • تذكرة ${activeTx ? activeTx.queueTicket : 'B-042'}
+            </div>
+            <div class="text-[11px] text-slate-600 mt-0.5">
+              ${activeTx ? activeTx.branch : 'بغداد - الكرخ (منفذ المنصور النموذجي)'}
+            </div>
+          </div>
+
+          <button onclick="simulateKioskCheckIn()"
+            class="w-full py-2.5 rounded-2xl bg-gov-dark hover:bg-gov-primary text-white font-extrabold text-xs shadow transition">
+            <i class="fa-solid fa-bolt text-sand-gold ml-1"></i> محاكاة مسح الرمز في كشك المنفذ الآن
+          </button>
+        </section>
+
+        <!-- Remote Video Assistance Card -->
+        <section class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-sand-light text-sand-dark border border-sand-gold/50 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-xs sm:text-sm text-gov-navy">المساعدة المرئية عن بعد مع موظف مختص</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                احصل على إرشاد مباشر حول المستندات المطلوبة أو إحالة معاملتك للشباك المختص عبر اتصال مرئي آمن ومعتمد.
+              </p>
+            </div>
+          </div>
+
+          <button onclick="openVideoAssistanceModal()"
+            class="w-full py-2.5 rounded-2xl bg-sand-gold hover:bg-sand-dark text-white font-extrabold text-xs shadow transition">
+            <i class="fa-solid fa-headset ml-1"></i> بدء جلسة مساعدة مرئية عن بعد
+          </button>
+        </section>
+      `;
+    }
+
+    function simulateKioskCheckIn() {
+      showToast('تم تسجيل الوصول في الكشك الذكي', 'تم توجيهك إلى شباك A-102 — الوقت المتوقع للانتظار: ٨ دقائق فقط.');
+    }
+
+    function openVideoAssistanceModal() {
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-14 h-14 rounded-full bg-gov-light text-gov-dark flex items-center justify-center mx-auto text-2xl animate-pulse">
+            <i class="fa-solid fa-video"></i>
+          </div>
+          <h3 class="font-extrabold text-base text-gov-navy">مركز المساعدة المرئية عن بعد — مشروع «تأمر»</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            تم ربطك مع موظف الإرشاد المختص في شركة السراج المضيء لتقديم المساعدة الفورية وإحالة معاملتك للشباك المناسب.
+          </p>
+          <div class="bg-slate-900 text-emerald-300 rounded-2xl p-4 font-mono text-xs space-y-1">
+            <div><i class="fa-solid fa-lock ml-1"></i> قناة اتصال مشفرة ومعتمدة</div>
+            <div class="text-white font-sans font-bold mt-1">الموظف المتاح: كرار سعدون — مركز الدعم المركزي</div>
+          </div>
+          <button onclick="closeModal(); showToast('انتهت الجلسة الإرشادية', 'تم إرسال ملخص الإرشادات إلى إشعاراتك.')"
+            class="w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">
+            إنهاء الاتصال المرئي
+          </button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 9. SCREEN 5: INQUIRIES, COMPLAINTS & SLA TRACKING
+    // =========================================================================
+    function renderSupport(vp) {
+      vp.innerHTML = `
+        <!-- SLA Guarantee Banner -->
+        <section class="bg-gov-light border border-gov-primary/30 rounded-3xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-sm text-gov-dark">قناة الاستفسارات والشكاوى والاعتراض</h2>
+            <span class="text-[10px] bg-gov-dark text-white px-2.5 py-0.5 rounded-full font-bold">SLA معتمد</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center text-[11px] pt-1">
+            <div class="bg-white rounded-2xl p-2.5 border border-gov-primary/20">
+              <div class="font-black text-gov-primary text-sm">≤ ٣٠ دقيقة</div>
+              <div class="text-slate-600 font-bold">المعالجة الأولية</div>
+            </div>
+            <div class="bg-white rounded-2xl p-2.5 border border-gov-primary/20">
+              <div class="font-black text-gov-navy text-sm">≤ ٢٤ ساعة</div>
+              <div class="text-slate-600 font-bold">الحل النهائي</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submit New Inquiry / Complaint Form -->
+        <section class="bg-white card-surface rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-xs sm:text-sm text-gov-navy">تقديم بلاغ أو استفسار جديد</h3>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">الرقم المرجعي للمعاملة</label>
+            <select id="sup-ref" class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50">
+              ${appState.transactions.map(t => `<option value="${t.ref}">${t.ref} — ${t.sectorName}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">تصنيف البلاغ</label>
+            <select id="sup-type" class="w-full text-xs font-bold border border-slate-300 rounded-xl p-2.5 bg-slate-50">
+              <option value="استفسار">استفسار عن متطلبات أو حالة معاملة</option>
+              <option value="شكوى">شكوى حول زمن الانتظار أو الخدمة</option>
+              <option value="مطابقة دفع">مراجعة إيصال دفع إلكتروني</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">تفاصيل الرسالة</label>
+            <textarea id="sup-msg" rows="3" placeholder="اكتب تفاصيل استفسارك أو شكواك هنا..."
+              class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-gov-primary"></textarea>
+          </div>
+
+          <button onclick="submitNewComplaint()"
+            class="w-full py-3 rounded-2xl bg-gov-dark hover:bg-gov-primary text-white font-extrabold text-xs shadow transition">
+            إرسال البلاغ وتوليد تذكرة متابعة
+          </button>
+        </section>
+
+        <!-- Recorded Complaints History -->
+        <section class="space-y-2">
+          <h3 class="font-extrabold text-xs text-gov-navy px-1">سجل البلاغات والتذاكر (${appState.complaints.length})</h3>
+          ${appState.complaints.map(c => `
+            <div class="bg-white card-surface rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-1.5">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-mono font-extrabold text-gov-dark">${c.ticketId} • ${c.ref}</span>
+                <span class="bg-emerald-50 text-gov-dark border border-emerald-200 px-2 py-0.5 rounded-full font-bold">${c.status}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-800">${c.type}: ${c.message}</div>
+              <div class="text-[10px] text-slate-500">${c.slaNote}</div>
+            </div>
+          `).join('')}
+        </section>
+
+        <!-- Official Alseraj Support Contact -->
+        <section class="bg-slate-800 text-slate-200 rounded-2xl p-3.5 text-[11px] space-y-1">
+          <div class="font-bold text-sand-gold">الدعم الفني الموحد — شركة السراج المضيء</div>
+          <div>هاتف الدعم المباشر: <span class="font-mono font-bold text-white" dir="ltr">07808000074</span></div>
+          <div>البريد الإلكتروني: <span class="font-mono text-emerald-300">info@alseraj.iq</span></div>
+        </section>
+      `;
+    }
+
+    function submitNewComplaint() {
+      const ref = document.getElementById('sup-ref').value;
+      const type = document.getElementById('sup-type').value;
+      const msg = document.getElementById('sup-msg').value.trim();
+      if (!msg) {
+        showToast('تنبيه', 'يرجى إدخال نص الرسالة قبل الإرسال.', 'gold');
+        return;
+      }
+      const ticketId = 'TKT-' + Math.floor(3100 + Math.random() * 6800);
+      appState.complaints.unshift({
+        ticketId,
+        ref,
+        type,
+        message: msg,
+        status: 'قيد المعالجة الأولية',
+        slaNote: 'سيتم الرد الأولي خلال ≤ ٣٠ دقيقة والحل النهائي خلال ≤ ٢٤ ساعة'
+      });
+      saveState();
+      renderSupport(document.getElementById('app-viewport'));
+      showToast(`تم تسجيل التذكرة ${ticketId}`, 'سيتم معالجة بلاغك أولياً خلال ٣٠ دقيقة كحد أقصى.');
+    }
+
+    // =========================================================================
+    // 10. MODALS: ELECTRONIC RECEIPT (PRINT/PDF) & NOTIFICATIONS FEED
+    // =========================================================================
+    function openReceiptModal(ref) {
+      const tx = appState.transactions.find(t => t.ref === ref);
+      if (!tx) return;
+
+      openModal(`
+        <div id="receipt-print-area" class="space-y-3 text-right">
+          <div class="flex items-center justify-between border-b-2 border-gov-dark pb-3">
+            <div>
+              <div class="font-black text-sm text-gov-dark">إيصال دفع إلكتروني معتمد</div>
+              <div class="text-[10px] text-slate-500">بوابة المواطن «تأمر» — الخدمات الحكومية الموحدة</div>
+              <div class="text-[9px] text-slate-500">وزارة الداخلية • شركة السراج المضيء</div>
+            </div>
+            <div class="text-left font-mono">
+              <div class="text-xs font-black text-gov-navy">${tx.receiptNo}</div>
+              <div class="text-[10px] text-emerald-700 font-bold">مدفوع ومطابق</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1.5 border border-slate-200">
+            <div class="flex justify-between"><span class="text-slate-500">الرقم المرجعي:</span><span class="font-mono font-extrabold text-gov-dark">${tx.ref}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">اسم المواطن:</span><span class="font-bold">${appState.citizen.name}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">الجهة / الخدمة:</span><span class="font-bold">${tx.sectorName}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">تفصيل المعاملة:</span><span class="font-bold">${tx.serviceTitle}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">المنفذ والموعد:</span><span class="font-bold">${tx.branch} (${tx.date})</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">قناة الدفع:</span><span class="font-bold">${tx.paymentMethod}</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-200 text-sm">
+              <span class="font-extrabold text-gov-navy">المبلغ الإجمالي المدفوع:</span>
+              <span class="font-black text-gov-dark">${tx.totalFee.toLocaleString()} د.ع</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-gov-soft p-2.5 rounded-2xl border border-gov-primary/20">
+            <div class="text-[10px] text-slate-600 leading-relaxed">
+              هذا الإيصال صادر إلكترونياً ومطابق في السجل المالي للمنصة المركزية ومعتمد لدى منافذ مشروع «تأمر».
+            </div>
+            <div class="shrink-0 mr-2">${generateQrSvg(tx.receiptNo, 54)}</div>
+          </div>
+
+          <div class="no-print grid grid-cols-2 gap-2 pt-2">
+            <button onclick="window.print()" class="py-2.5 rounded-2xl bg-gov-dark hover:bg-gov-primary text-white font-extrabold text-xs">
+              <i class="fa-solid fa-print ml-1"></i> طباعة / حفظ PDF
+            </button>
+            <button onclick="closeModal()" class="py-2.5 rounded-2xl bg-slate-200 text-slate-800 font-bold text-xs">
+              إغلاق
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openNotificationsModal() {
+      appState.notifications.forEach(n => n.unread = false);
+      saveState();
+
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="font-extrabold text-sm text-gov-navy"><i class="fa-solid fa-bell text-gov-primary ml-1"></i> الإشعارات المرحلية</h3>
+            <button onclick="closeModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800">إغلاق</button>
+          </div>
+          <div class="space-y-2.5 max-h-80 overflow-y-auto">
+            ${appState.notifications.map(n => `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span class="text-gov-primary font-bold">بوابة «تأمر»</span>
+                  <span>${n.time}</span>
+                </div>
+                <div class="font-extrabold text-xs text-slate-900">${n.title}</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">${n.body}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // Deterministic Crisp SVG QR Code Generator (No external image URLs)
+    function generateQrSvg(seedText, size = 96) {
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+        hash |= 0;
+      }
+      const cells = 11;
+      let rects = '';
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const isCorner = (r < 3 && c < 3) || (r < 3 && c > cells - 4) || (r > cells - 4 && c < 3);
+          const bit = isCorner || (((Math.abs(hash + r * 31 + c * 17)) % 3) === 0);
+          if (bit) {
+            rects += `<rect x="${c * 10 + 5}" y="${r * 10 + 5}" width="8" height="8" rx="1.5" fill="#0f5132" />`;
+          }
+        }
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderBadges();
+      renderCurrentRoute();
+    });
+  </script>
+</body>
+</html>
